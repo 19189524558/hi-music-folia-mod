@@ -1,0 +1,132 @@
+{
+  "at": "2026-12-14T18:23:48.014Z",
+  "steps": {
+    "searchGaowuren": {
+      "ms": 1707,
+      "total": 1205,
+      "returned": 5,
+      "first": [
+        {
+          "id": "69991592",
+          "name": "爱人错过",
+          "artist": "告五人",
+          "album": "我肯定在几百年前就说过爱你",
+          "duration": 292,
+          "hasSQ": true
+        },
+        {
+          "id": "160584634",
+          "name": "唯一",
+          "artist": "告五人",
+          "album": "运气来得若有似无",
+          "duration": 270,
+          "hasSQ": true
+        },
+        {
+          "id": "84522217",
+          "name": "带我去找夜生活",
+          "artist": "告五人",
+          "album": "带我去找夜生活",
+          "duration": 299,
+          "hasSQ": true
+        }
+      ]
+    },
+    "searchWoBuNanGuo": {
+      "ms": 3109,
+      "total": 1998,
+      "returned": 10,
+      "target": {
+        "id": "95769",
+        "name": "我不难过",
+        "artist": "孙燕姿",
+        "album": "未完成",
+        "albumId": "2160",
+        "duration": 320,
+        "hasSQ": true
+      }
+    },
+    "songinfo": {
+      "ms": 8196,
+      "id": "95769",
+      "name": "我不难过",
+      "artist": "孙燕姿",
+      "album": "未完成",
+      "albumId": "2160",
+      "duration": 320,
+      "minfo": [
+        {
+          "level": "ff",
+          "bitrate": "2000",
+          "format": "flac",
+          "size": "34.14Mb"
+        },
+        {
+          "level": "p",
+          "bitrate": "320",
+          "format": "mp3",
+          "size": "12.23Mb"
+        },
+        {
+          "level": "h",
+          "bitrate": "128",
+          "format": "mp3",
+          "size": ""
+        }
+      ]
+    },
+    "album2160": {
+      "ms": 3597,
+      "info": {
+        "name": "未完成",
+        "artist": "孙燕姿",
+        "releaseDate": "2003-01-10",
+        "playCnt": 20495,
+        "count": 5,
+        "descLength": 2769
+      },
+      "tracksReturned": 5,
+      "firstTrack": {
+        "id": "95762",
+        "name": "神奇",
+        "artist": "孙燕姿"
+      }
+    },
+    "playlist2867496601": {
+      "ms": 3002,
+      "name": "",
+      "count": 50,
+      "returned": 50,
+      "firstTrack": {
+        "id": "226543302",
+        "name": "最伟大的作品",
+        "artist": "周杰伦"
+      }
+    },
+    "getLyric": {
+      "ms": 3394,
+      "characters": 1270,
+      "firstTimedLine": "[00:00.378]我不难过 - 孙燕姿"
+    },
+    "getUrlLossless": {
+      "ms": 113,
+      "via": "direct",
+      "format": "flac",
+      "bitrate": 2000,
+      "quality": "lossless",
+      "downgraded": false,
+      "urlHost": "car-er.kuwo.cn",
+      "log": "hi-music getUrl ok via=direct format=flac bitrate=2000 quality=lossless",
+      "range": {
+        "status": 206,
+        "contentType": "audio/x-flac",
+        "contentRange": "bytes 0-3/35801703",
+        "first4Hex": "66 4c 61 43",
+        "first4Ascii": "fLaC",
+        "totalBytes": 35801703
+      }
+    }
+  },
+  "logCount": 7,
+  "ok": true
+}
