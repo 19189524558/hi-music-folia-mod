@@ -2,7 +2,7 @@
   "folium": 2,
   "id": "hi-music",
   "name": "hi-music",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "author": "hi-music",
   "description": "hi-music 在线音源（酷我曲库）：搜索、歌曲信息、播放（真无损直连优先）、歌词、专辑/歌单、封面与本地歌曲在线匹配。",
   "repository": "https://github.com/19189524558/hi-music-folia-mod",

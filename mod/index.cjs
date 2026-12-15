@@ -258,6 +258,11 @@ function normalizeKuwoCover(value) {
   return `${KUWO_COVER_BASE}/${raw.replace(/^\/+/, '')}`;
 }
 
+/** 播放页/队列只认歌曲封面；酷我 120/240/300 常见，但 800/1200 经常没有。统一升到稳定可用的 500。 */
+function upgradeAlbumCover(url) {
+  return text(url).replace(/\/star\/albumcover\/(?:120|240|300)\//, '/star/albumcover/500/');
+}
+
 function hasKuwoFlac(minfo) {
   if (Array.isArray(minfo)) {
     return minfo.some((item) => text(item && item.format).toLowerCase() === 'flac');
@@ -275,7 +280,7 @@ function normalizeKuwoSong(t) {
     artist: decodeKuwoText(t.ARTIST || t.AARTIST).replace(/\\/g, '') || '未知歌手',
     album_name: decodeKuwoText(t.ALBUM),
     album_id: text(t.ALBUMID),
-    pic_url: normalizeKuwoCover(t.web_albumpic_short || t.pic),
+    pic_url: upgradeAlbumCover(normalizeKuwoCover(t.web_albumpic_short || t.pic)),
     duration: Number(t.DURATION) || 0,
     platform: 'kuwo',
     minfo: [],
@@ -404,7 +409,7 @@ async function directPlaylist(api, playlistId, songNum, timeoutMs) {
         artist: decodeKuwoText(s.artist) || '未知歌手',
         album_name: decodeKuwoText(s.album),
         album_id: text(s.albumid),
-        pic_url: normalizeKuwoCover(s.pic),
+        pic_url: upgradeAlbumCover(normalizeKuwoCover(s.pic)),
         duration: Number(s.duration) || 0,
         platform: 'kuwo',
         minfo,
@@ -458,7 +463,7 @@ async function directSongInfo(api, songId, timeoutMs) {
       ...hit,
       id: songId,
       album_name: hit.album_name || album,
-      pic_url: hit.pic_url || pic,
+      pic_url: upgradeAlbumCover(hit.pic_url || pic),
     }],
   };
 }

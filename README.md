@@ -4,8 +4,8 @@
 
 - 源码仓库：https://github.com/19189524558/hi-music-folia-mod
 - 反馈问题：https://github.com/19189524558/hi-music-folia-mod/issues
-- 模组 id：`hi-music`　版本：`1.3.2`　显示名：`hi-music`
-- 当前安装包：[dist/hi-music-1.3.2.zip](dist/hi-music-1.3.2.zip)（sha256 `4839e0deb611d6831adc12d45e88838e7de75fc2efbef04a0cbd9bd070790d17`，19,220 B）
+- 模组 id：`hi-music`　版本：`1.3.3`　显示名：`hi-music`
+- 当前安装包：[dist/hi-music-1.3.3.zip](dist/hi-music-1.3.3.zip)（sha256 `ebc3d112eafa2a41f16f2ae057c0cca19cdc157830601a43e4dd6c1b55acb50d`，19,471 B）
 
 ## 功能
 
@@ -17,6 +17,7 @@
 - 本地曲库补全：`songs@1.metadataMatch` + `lyrics@1.crossSource`。
 - **原生在线音源画布（1.3.2）**：不再用自建 `homeTabs` 面板；用 `recommendations@1` + `explore@1` 接 Folia 原生「推荐/探索」歌单画布。安装启用后，在 Folia 首页底部点「在线音源」→ 选 `hi-music` → 切换；顶部在线音源标签变成 `hi-music`，点「推荐」或「探索」就是原生封面墙，点歌单进详情、点歌播放。可随时切回波点。
 - **直连提速**：歌曲搜索、歌单搜索、推荐歌单、歌单详情、歌曲信息直连酷我 `search.kuwo.cn` / `wapi.kuwo.cn`（失败才回退 hi-music API）；本机实测这些请求约 40–250ms。
+- **在线封面清晰度（1.3.3）**：800/1200 很多封面不存在，Folia 回退会落到 120 导致播放页模糊；歌曲封面统一升到稳定可用的 500px，`covers@1` 也改为 240/500（源图已 >500 才保留）。
 
 不做：Folia 内下载、真实账号登录、收藏/歌单写入、听歌上报。下载请用 hi-music 客户端 3.12.4（下载会自动内嵌高清封面）。首页画布是 Folia 原生在线音源页，需在首页底部切换在线音源为 `hi-music`；Folia 只有一个在线音源标签组，不能同时让波点和 hi-music 各占一个顶部标签。
 

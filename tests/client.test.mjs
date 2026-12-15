@@ -670,7 +670,7 @@ test('catalog：缺 info/封面的回退', () => {
   assert.equal(parseReleaseDate('not-a-date'), null);
 });
 
-test('covers：酷我封面 240/800/1200 规则、identity/original/requestedSize', () => {
+test('covers：酷我封面 240/500 稳定规则（800/1200 缺失时不再回退 120）', () => {
   const url = new URL('https://img1.kuwo.cn/star/albumcover/120/s4s4/98/1020404523.jpg');
   assert.equal(
     covers.sized(url, 64),
@@ -680,24 +680,24 @@ test('covers：酷我封面 240/800/1200 规则、identity/original/requestedSiz
   const u300 = new URL('https://img1.kuwo.cn/star/albumcover/300/s4s4/98/1020404523.jpg');
   assert.equal(
     covers.sized(u300, 300),
-    'https://img1.kuwo.cn/star/albumcover/800/s4s4/98/1020404523.jpg',
+    'https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg',
   );
 
   const u500 = new URL('https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg');
   assert.equal(
     covers.sized(u500, 500),
-    'https://img1.kuwo.cn/star/albumcover/800/s4s4/98/1020404523.jpg',
+    'https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg',
   );
 
   const u120 = new URL('https://img1.kuwo.cn/star/albumcover/120/s4s4/98/1020404523.jpg');
   assert.equal(
     covers.sized(u120, 1000),
-    'https://img1.kuwo.cn/star/albumcover/1000/s4s4/98/1020404523.jpg',
+    'https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg',
   );
   const u2000 = new URL('https://img1.kuwo.cn/star/albumcover/120/s4s4/98/1020404523.jpg');
   assert.equal(
     covers.sized(u2000, 2000),
-    'https://img1.kuwo.cn/star/albumcover/1200/s4s4/98/1020404523.jpg',
+    'https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg',
   );
 
   const starhead = new URL('https://img4.kuwo.cn/star/starheads/300/12/34/56.jpg');
@@ -725,7 +725,7 @@ test('covers：酷我封面 240/800/1200 规则、identity/original/requestedSiz
   assert.equal(covers.requestedSize(b), 800);
   assert.equal(
     covers.original(a),
-    'https://img1.kuwo.cn/star/albumcover/1200/s4s4/98/1020404523.jpg',
+    'https://img1.kuwo.cn/star/albumcover/500/s4s4/98/1020404523.jpg',
   );
   assert.deepEqual(covers.hosts, ['*.kuwo.cn']);
 });

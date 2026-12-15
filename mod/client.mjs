@@ -230,7 +230,7 @@ function widthNumber(value) {
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
-/** covers@1：酷我封面尺寸规则（240 / 800 / 1200）的独立实现。 */
+/** covers@1：酷我封面尺寸规则。800/1200 经常 404，回退会落到 120；稳定用 240 / 500。 */
 const covers = {
   hosts: COVER_HOSTS,
   sized(url, size) {
@@ -238,10 +238,9 @@ const covers = {
     if (!location) return null;
     const wanted = Number(size);
     if (!Number.isFinite(wanted) || wanted <= 0) return null;
-    let width;
-    if (wanted <= 256) width = 240;
-    else if (wanted <= 800) width = 800;
-    else width = Math.min(wanted, 1200);
+    const current = widthNumber(location.widthText);
+    // 原图已经大于 500（少数新专辑有 800/1200）时保留，否则统一取稳定的 500。
+    const width = wanted <= 256 ? 240 : (current && current > 500 ? current : 500);
     return writeImageWidth(location, width);
   },
   identity(url) {
@@ -253,7 +252,7 @@ const covers = {
     const location = readImageUrl(url);
     if (!location) return null;
     const current = widthNumber(location.widthText);
-    return writeImageWidth(location, Math.max(1200, current ?? 1200));
+    return writeImageWidth(location, Math.max(500, current ?? 500));
   },
   requestedSize(url) {
     const location = readImageUrl(url);
