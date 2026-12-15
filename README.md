@@ -4,8 +4,8 @@
 
 - 源码仓库：https://github.com/19189524558/hi-music-folia-mod
 - 反馈问题：https://github.com/19189524558/hi-music-folia-mod/issues
-- 模组 id：`hi-music`　版本：`1.0.0`　显示名：`hi-music`
-- 当前安装包：[dist/hi-music-1.0.0.zip](dist/hi-music-1.0.0.zip)
+- 模组 id：`hi-music`　版本：`1.1.0`　显示名：`hi-music`
+- 当前安装包：[dist/hi-music-1.1.0.zip](dist/hi-music-1.1.0.zip)（sha256 `27a229d112dbdfd036b0e2d83a2182a9f6a7e7e67c16d71667d3a046956d3d5d`，19,457 B）
 
 ## 功能
 
@@ -15,16 +15,17 @@
 - 歌词：行级 LRC。
 - 专辑 / 歌单详情与曲目。
 - 本地曲库补全：`songs@1.metadataMatch` + `lyrics@1.crossSource`。
+- **独立首页入口（1.1.0）**：Folia 首页顶部多一个 `hi-music` 页签（在「波点」「本地」后面），点进去直接搜歌、点歌播放；不再只在「本地」或搜索页里找。
 
-不做：Folia 内下载、登录、收藏/歌单写入、推荐/听歌上报。下载请用 hi-music 客户端 3.12.4（下载会自动内嵌高清封面）。
+不做：Folia 内下载、登录、收藏/歌单写入、推荐/听歌上报。下载请用 hi-music 客户端 3.12.4（下载会自动内嵌高清封面）。首页独立入口目前是搜索 + 播放页，不是波点那种推荐/歌单首页（hi-music 没有推荐接口）。
 
 ## 安装
 
 需要 Folia 0.8.4（Folium 2），并在「设置 → 模组」开启社区模组。
 
-1. Folia「设置 → 音源 → 安装 → 选择 zip」，选 `dist/hi-music-1.0.0.zip`。
-2. 安装后在「设置 → 模组」启用 `hi-music`（第三方未签名模组会弹原生确认，点「仍要启用」）。
-3. 「设置 → 音源」看到 `hi-music` 即可；搜索页可切到 `hi-music` 页签。
+1. Folia「设置 → 音源 → 安装 → 选择 zip」，选 `dist/hi-music-1.1.0.zip`。
+2. 安装后在「设置 → 模组」启用 `hi-music`（第三方未签名模组会弹原生确认，点「仍要启用」；1.1.0 还会询问 `playback.control` 控制播放权限）。
+3. 「设置 → 音源」看到 `hi-music` 即可；首页顶部会多一个 `hi-music` 页签，搜索页也可以切到 `hi-music`。
 
 如果 zip 选择框没有反应，可把 zip 解出的 `mod.json`、`client.mjs`、`index.cjs`、`locales/` 放到 `%APPDATA%\Folia\mods\hi-music\`，重启 Folia 后在模组页启用。
 

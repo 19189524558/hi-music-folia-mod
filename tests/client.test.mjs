@@ -22,9 +22,18 @@ import activate, {
 
 function makeFolium({ rpc = async () => ({ ok: true, data: null }), pureMusic = () => false } = {}) {
   const registered = [];
+  const homeTabs = [];
   const errors = [];
   const calls = [];
   const folium = {
+    registries: {
+      homeTabs: {
+        register(def) {
+          homeTabs.push(def);
+          return { id: `hi-music:${def.id}`, unregister() {} };
+        },
+      },
+    },
     sources: {
       register(def) {
         registered.push(def);
@@ -65,7 +74,7 @@ function makeFolium({ rpc = async () => ({ ok: true, data: null }), pureMusic = 
     env: { context: 'main' },
     host: { folium: { major: 2, minor: 2 }, folia: '0.8.4' },
   };
-  return { folium, registered, errors, calls };
+  return { folium, registered, homeTabs, errors, calls };
 }
 
 function setup(options) {
@@ -74,6 +83,16 @@ function setup(options) {
   assert.equal(harness.registered.length, 1);
   return { ...harness, source: harness.registered[0] };
 }
+
+test('activate：注册 hi-music 独立首页页签，和内置音源一样从顶部导航进入', () => {
+  const harness = makeFolium();
+  activate(harness.folium);
+  assert.equal(harness.homeTabs.length, 1);
+  assert.equal(harness.homeTabs[0].id, 'home');
+  assert.deepEqual(harness.homeTabs[0].label, { 'zh-CN': 'hi-music', en: 'hi-music' });
+  assert.equal(typeof harness.homeTabs[0].mount, 'function');
+  assert.equal(harness.homeTabs[0].order, 400);
+});
 
 function rawSong(id, overrides = {}) {
   return {
