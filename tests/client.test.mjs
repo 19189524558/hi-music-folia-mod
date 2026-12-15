@@ -84,14 +84,38 @@ function setup(options) {
   return { ...harness, source: harness.registered[0] };
 }
 
-test('activate：注册 hi-music 独立首页页签，和内置音源一样从顶部导航进入', () => {
-  const harness = makeFolium();
+test('activate：用 explore@1 接 Folia 原生首页，不注册自定义 homeTabs 面板', async () => {
+  const harness = makeFolium({
+    rpc: async (action) => {
+      if (action === 'homePlaylists') {
+        return {
+          ok: true,
+          data: {
+            list: [{
+              id: '1082685104',
+              name: '每日最新单曲推荐',
+              coverUrl: 'https://img1.kuwo.cn/star/userpl2015/10/13/cover.jpg',
+              trackCount: 678,
+              playCount: 206110000,
+              creator: '酷小编',
+              description: '官方，每日最新单曲推荐',
+            }],
+          },
+        };
+      }
+      throw new Error(`未预期的动作 ${action}`);
+    },
+  });
   activate(harness.folium);
-  assert.equal(harness.homeTabs.length, 1);
-  assert.equal(harness.homeTabs[0].id, 'home');
-  assert.deepEqual(harness.homeTabs[0].label, { 'zh-CN': 'hi-music', en: 'hi-music' });
-  assert.equal(typeof harness.homeTabs[0].mount, 'function');
-  assert.equal(harness.homeTabs[0].order, 400);
+  assert.equal(harness.homeTabs.length, 0, '自定义首页面板已移除');
+  const source = harness.registered[0];
+  const feed = await source.capabilities['explore@1'].getFeed();
+  assert.equal(feed.sections.length, 1);
+  assert.equal(feed.sections[0].title['zh-CN'], '推荐歌单');
+  assert.equal(feed.sections[0].items.length, 1);
+  assert.equal(feed.sections[0].items[0].kind, 'collection');
+  assert.equal(feed.sections[0].items[0].collection.id, '1082685104');
+  assert.equal(feed.sections[0].items[0].collection.trackCount, 678);
 });
 
 function rawSong(id, overrides = {}) {
@@ -137,7 +161,7 @@ test('注册：在同步阶段注册 main 音源，声明全部能力与 Q2 开�
   assert.deepEqual(source.mark, { letter: 'H', color: '#6aa8ff' });
   assert.deepEqual(
     Object.keys(source.capabilities).sort(),
-    ['catalog@1', 'covers@1', 'lyrics@1', 'playback.audio@1', 'search@1', 'songs@1'],
+    ['auth@1', 'catalog@1', 'covers@1', 'explore@1', 'lyrics@1', 'playback.audio@1', 'recommendations@1', 'search@1', 'songs@1'],
   );
   assert.equal(source.capabilities['songs@1'].metadataMatch, true);
   assert.deepEqual(source.capabilities['lyrics@1'].crossSource.linesOnly, true);
@@ -518,7 +542,7 @@ test('catalog：专辑详情/曲目分页、歌单回退、缺字段与错误', 
         assert.ok(params.song_num >= 1 && params.song_num <= 500);
         return { ok: true, data: { ...albumData, list: albumData.list.slice(0, params.song_num) } };
       }
-      if (action === 'playlist') {
+      if (action === 'playlistFast') {
         assert.ok(params.id === '123' || params.id === '90002');
         assert.ok(params.song_num >= 1 && params.song_num <= 1000);
         const list = playlistAll.slice(0, params.song_num);

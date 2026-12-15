@@ -389,421 +389,6 @@ function normalizeAlbumSummary(raw) {
   return collection;
 }
 
-function mountHome(folium, container, ctx, rpc) {
-  const doc = container.ownerDocument || document;
-  const root = doc.createElement('div');
-  root.className = 'hm-home';
-  root.style.cssText = 'height:100%;overflow:auto;box-sizing:border-box;padding:26px 30px 40px;font-family:inherit;';
-  const applyTheme = () => {
-    const theme = (() => {
-      try { return ctx && typeof ctx.getTheme === 'function' ? ctx.getTheme() : null; } catch { return null; }
-    })() || {};
-    root.style.setProperty('--hm-text', theme.primaryColor || '#f2f4f8');
-    root.style.setProperty('--hm-dim', theme.secondaryColor || 'rgba(255,255,255,.62)');
-    root.style.setProperty('--hm-accent', theme.accentColor || '#6aa8ff');
-  };
-  applyTheme();
-  let stopTheme = null;
-  try {
-    if (ctx && typeof ctx.onChange === 'function') stopTheme = ctx.onChange(applyTheme);
-  } catch { /* 主题变化监听失败不影响页面 */ }
-
-  const style = doc.createElement('style');
-  style.textContent = `
-    .hm-home { color: var(--hm-text); }
-    .hm-home * { box-sizing: border-box; }
-    .hm-home .hm-head { display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
-    .hm-home h1 { margin:0; font-size:28px; letter-spacing:.02em; font-weight:700; }
-    .hm-home .hm-badge { color:var(--hm-accent); font-size:12px; padding:3px 8px; border:1px solid color-mix(in srgb, var(--hm-accent) 35%, transparent); border-radius:999px; margin-bottom:5px; }
-    .hm-home .hm-sub { margin:0 0 18px; color:var(--hm-dim); font-size:13px; line-height:1.7; }
-    .hm-home .hm-search { display:flex; gap:10px; max-width:820px; margin-bottom:12px; }
-    .hm-home .hm-input { flex:1; min-width:0; height:42px; padding:0 14px; border-radius:10px; border:1px solid rgba(127,127,127,.3); background:rgba(127,127,127,.08); color:var(--hm-text); outline:none; font:inherit; font-size:14px; }
-    .hm-home .hm-input:focus { border-color:var(--hm-accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--hm-accent) 16%, transparent); }
-    .hm-home .hm-btn { height:42px; padding:0 18px; border-radius:10px; border:1px solid transparent; background:var(--hm-accent); color:#061018; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-    .hm-home .hm-btn:disabled { opacity:.55; cursor:default; }
-    .hm-home .hm-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
-    .hm-home .hm-chip { height:29px; padding:0 11px; border-radius:999px; border:1px solid rgba(127,127,127,.25); background:rgba(127,127,127,.06); color:var(--hm-dim); font:inherit; font-size:12px; cursor:pointer; }
-    .hm-home .hm-chip:hover { color:var(--hm-text); border-color:var(--hm-accent); }
-    .hm-home .hm-section { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; max-width:1200px; }
-    .hm-home .hm-section h2 { margin:0; font-size:17px; font-weight:700; }
-    .hm-home .hm-reset { height:28px; padding:0 10px; border-radius:8px; border:1px solid rgba(127,127,127,.25); background:transparent; color:var(--hm-dim); font:inherit; font-size:11px; cursor:pointer; }
-    .hm-home .hm-reset:hover { color:var(--hm-text); border-color:var(--hm-accent); }
-    .hm-home .hm-status { min-height:20px; margin:0 0 8px; color:var(--hm-dim); font-size:12px; }
-    .hm-home .hm-status.hm-err { color:#ff8a8a; }
-    .hm-home .hm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; max-width:1200px; }
-    .hm-home .hm-card { display:flex; flex-direction:column; gap:8px; padding:0; border:0; background:transparent; color:var(--hm-text); text-align:left; cursor:pointer; font:inherit; }
-    .hm-home .hm-card:hover .hm-card-cover { transform:translateY(-2px); }
-    .hm-home .hm-card:hover .hm-card-title { color:var(--hm-accent); }
-    .hm-home .hm-card-cover { position:relative; aspect-ratio:1/1; width:100%; overflow:hidden; border-radius:10px; background:rgba(127,127,127,.12); transition:transform .18s ease; }
-    .hm-home .hm-card-cover img { width:100%; height:100%; object-fit:cover; display:block; }
-    .hm-home .hm-card-cover .hm-cover-empty { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--hm-accent); font-size:28px; font-weight:700; }
-    .hm-home .hm-count { position:absolute; left:8px; right:8px; bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 7px; border-radius:6px; background:rgba(0,0,0,.58); color:#fff; font-size:10px; line-height:1.2; }
-    .hm-home .hm-card-title { font-size:13px; font-weight:600; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:37px; }
-    .hm-home .hm-card-meta { color:var(--hm-dim); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hm-home .hm-detail { max-width:1200px; }
-    .hm-home .hm-back { height:32px; padding:0 11px; border-radius:8px; border:1px solid rgba(127,127,127,.25); background:transparent; color:var(--hm-dim); font:inherit; font-size:12px; cursor:pointer; margin-bottom:18px; }
-    .hm-home .hm-back:hover { color:var(--hm-text); border-color:var(--hm-accent); }
-    .hm-home .hm-detail-head { display:flex; gap:20px; align-items:flex-start; margin-bottom:18px; }
-    .hm-home .hm-detail-cover { width:170px; height:170px; flex:0 0 auto; border-radius:12px; object-fit:cover; background:rgba(127,127,127,.12); }
-    .hm-home .hm-detail-cover.hm-cover-empty { display:flex; align-items:center; justify-content:center; color:var(--hm-accent); font-size:40px; font-weight:700; }
-    .hm-home .hm-detail-info { min-width:0; padding-top:4px; }
-    .hm-home .hm-detail-info h2 { margin:0 0 8px; font-size:22px; line-height:1.35; }
-    .hm-home .hm-detail-meta { color:var(--hm-dim); font-size:12px; line-height:1.7; margin-bottom:8px; }
-    .hm-home .hm-detail-desc { color:var(--hm-dim); font-size:12px; line-height:1.75; margin:0; max-width:680px; }
-    .hm-home .hm-list { max-width:1200px; display:flex; flex-direction:column; }
-    .hm-home .hm-row { display:flex; align-items:center; gap:12px; padding:8px 6px; border-bottom:1px solid rgba(127,127,127,.13); cursor:pointer; border-radius:7px; }
-    .hm-home .hm-row:hover { background:rgba(127,127,127,.07); }
-    .hm-home .hm-no { width:26px; text-align:right; color:var(--hm-dim); font-size:11px; font-variant-numeric:tabular-nums; }
-    .hm-home .hm-cover { width:42px; height:42px; flex:0 0 auto; border-radius:6px; object-fit:cover; background:rgba(127,127,127,.12); }
-    .hm-home .hm-cover.hm-empty { display:flex; align-items:center; justify-content:center; color:var(--hm-accent); font-weight:700; font-size:15px; }
-    .hm-home .hm-main { min-width:0; flex:1; }
-    .hm-home .hm-title { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hm-home .hm-meta { margin-top:3px; color:var(--hm-dim); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hm-home .hm-dur { flex:0 0 auto; color:var(--hm-dim); font-size:11px; font-variant-numeric:tabular-nums; }
-    .hm-home .hm-play { flex:0 0 auto; height:30px; padding:0 12px; border-radius:8px; border:1px solid rgba(127,127,127,.25); background:transparent; color:var(--hm-text); font:inherit; font-size:12px; cursor:pointer; }
-    .hm-home .hm-play:hover { border-color:var(--hm-accent); color:var(--hm-accent); }
-    @media (max-width: 720px) {
-      .hm-home { padding:20px 18px 32px; }
-      .hm-home .hm-grid { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:12px; }
-      .hm-home .hm-detail-head { flex-direction:column; }
-      .hm-home .hm-detail-cover { width:140px; height:140px; }
-    }
-  `;
-  root.appendChild(style);
-
-  const head = doc.createElement('div');
-  head.className = 'hm-head';
-  const h1 = doc.createElement('h1');
-  h1.textContent = 'hi-music';
-  const badge = doc.createElement('span');
-  badge.className = 'hm-badge';
-  badge.textContent = '酷我曲库';
-  head.append(h1, badge);
-  const sub = doc.createElement('p');
-  sub.className = 'hm-sub';
-  sub.textContent = '推荐歌单、搜歌单、进歌单点歌；封面和歌曲都在这个页签里。';
-  root.append(head, sub);
-
-  const browse = doc.createElement('div');
-  const form = doc.createElement('form');
-  form.className = 'hm-search';
-  const input = doc.createElement('input');
-  input.className = 'hm-input';
-  input.type = 'search';
-  input.placeholder = '搜歌单，比如 周杰伦、华语、伤感…';
-  input.setAttribute('aria-label', '搜索歌单');
-  input.autocomplete = 'off';
-  const searchBtn = doc.createElement('button');
-  searchBtn.className = 'hm-btn';
-  searchBtn.type = 'submit';
-  searchBtn.textContent = '搜歌单';
-  form.append(input, searchBtn);
-
-  const chips = doc.createElement('div');
-  chips.className = 'hm-chips';
-  for (const word of ['周杰伦', '孙燕姿', '华语', '流行', '伤感']) {
-    const chip = doc.createElement('button');
-    chip.type = 'button';
-    chip.className = 'hm-chip';
-    chip.textContent = word;
-    chip.addEventListener('click', () => {
-      input.value = word;
-      void searchPlaylists(word);
-    });
-    chips.appendChild(chip);
-  }
-
-  const section = doc.createElement('div');
-  section.className = 'hm-section';
-  const sectionTitle = doc.createElement('h2');
-  sectionTitle.textContent = '推荐歌单';
-  const reset = doc.createElement('button');
-  reset.type = 'button';
-  reset.className = 'hm-reset';
-  reset.textContent = '返回推荐';
-  reset.hidden = true;
-  reset.addEventListener('click', () => {
-    input.value = '';
-    void loadHome();
-  });
-  section.append(sectionTitle, reset);
-
-  const browseStatus = doc.createElement('p');
-  browseStatus.className = 'hm-status';
-  browseStatus.textContent = '正在加载推荐歌单…';
-  const grid = doc.createElement('div');
-  grid.className = 'hm-grid';
-  browse.append(form, chips, section, browseStatus, grid);
-
-  const detail = doc.createElement('div');
-  detail.className = 'hm-detail';
-  detail.hidden = true;
-  const back = doc.createElement('button');
-  back.type = 'button';
-  back.className = 'hm-back';
-  back.textContent = '← 返回歌单';
-  const detailHead = doc.createElement('div');
-  detailHead.className = 'hm-detail-head';
-  const detailCover = doc.createElement('div');
-  detailCover.className = 'hm-detail-cover hm-cover-empty';
-  detailCover.textContent = 'H';
-  const detailInfo = doc.createElement('div');
-  detailInfo.className = 'hm-detail-info';
-  const detailTitle = doc.createElement('h2');
-  detailTitle.textContent = '';
-  const detailMeta = doc.createElement('div');
-  detailMeta.className = 'hm-detail-meta';
-  const detailDesc = doc.createElement('p');
-  detailDesc.className = 'hm-detail-desc';
-  detailInfo.append(detailTitle, detailMeta, detailDesc);
-  detailHead.append(detailCover, detailInfo);
-  const detailStatus = doc.createElement('p');
-  detailStatus.className = 'hm-status';
-  const detailList = doc.createElement('div');
-  detailList.className = 'hm-list';
-  detail.append(back, detailHead, detailStatus, detailList);
-  root.append(browse, detail);
-
-  const controller = new AbortController();
-  let homeItems = [];
-  let query = '';
-  let searchSeq = 0;
-  let detailSeq = 0;
-
-  function setBrowseStatus(value, isError = false) {
-    browseStatus.textContent = value;
-    browseStatus.className = 'hm-status' + (isError ? ' hm-err' : '');
-  }
-  function setDetailStatus(value, isError = false) {
-    detailStatus.textContent = value;
-    detailStatus.className = 'hm-status' + (isError ? ' hm-err' : '');
-  }
-  function formatCount(value) {
-    const n = Number(value);
-    if (!Number.isFinite(n) || n <= 0) return '';
-    if (n >= 10000) return (Math.round(n / 1000) / 10).toFixed(1).replace(/\.0$/, '') + '万';
-    return String(Math.floor(n));
-  }
-  function fmtDuration(seconds) {
-    const total = Math.max(0, Math.round(Number(seconds)));
-    const m = Math.floor(total / 60);
-    const s = String(total % 60).padStart(2, '0');
-    return m + ':' + s;
-  }
-  function makeCover(url, className) {
-    if (url) {
-      const img = doc.createElement('img');
-      img.className = className;
-      img.src = url;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.addEventListener('error', () => {
-        const empty = doc.createElement('span');
-        empty.className = className + (className === 'hm-detail-cover' ? ' hm-cover-empty' : ' hm-cover-empty');
-        empty.textContent = 'H';
-        img.replaceWith(empty);
-      });
-      return img;
-    }
-    const empty = doc.createElement('span');
-    empty.className = className + (className === 'hm-detail-cover' ? ' hm-cover-empty' : ' hm-cover-empty');
-    empty.textContent = 'H';
-    return empty;
-  }
-
-  function renderGrid(items) {
-    grid.replaceChildren();
-    for (const item of items) {
-      const card = doc.createElement('button');
-      card.type = 'button';
-      card.className = 'hm-card';
-      card.setAttribute('aria-label', item.name);
-      const cover = doc.createElement('div');
-      cover.className = 'hm-card-cover';
-      cover.appendChild(makeCover(item.coverUrl, ''));
-      const count = doc.createElement('span');
-      count.className = 'hm-count';
-      const countText = formatCount(item.playCount);
-      count.textContent = (countText ? countText + ' 播放' : '') + (item.trackCount ? (countText ? ' · ' : '') + item.trackCount + ' 首' : '');
-      if (count.textContent) cover.appendChild(count);
-      const title = doc.createElement('div');
-      title.className = 'hm-card-title';
-      title.textContent = item.name;
-      const meta = doc.createElement('div');
-      meta.className = 'hm-card-meta';
-      meta.textContent = item.creator || '酷我歌单';
-      card.append(cover, title, meta);
-      card.addEventListener('click', () => { void openDetail(item); });
-      grid.appendChild(card);
-    }
-  }
-
-  async function loadHome() {
-    const my = ++searchSeq;
-    query = '';
-    homeItems = [];
-    reset.hidden = true;
-    input.value = '';
-    sectionTitle.textContent = '推荐歌单';
-    grid.replaceChildren();
-    setBrowseStatus('正在加载推荐歌单…');
-    try {
-      const data = await rpc('homePlaylists', {});
-      if (my !== searchSeq) return;
-      const list = Array.isArray(data && data.list) ? data.list : [];
-      homeItems = list;
-      renderGrid(list);
-      setBrowseStatus(list.length ? '点歌单封面进入歌单，再点歌曲播放。' : '暂时没有拿到推荐歌单，点上面的搜索词试试。');
-    } catch (e) {
-      if (my !== searchSeq) return;
-      if (e && e.name === 'AbortError') return;
-      setBrowseStatus('推荐歌单加载失败：' + (e && e.message ? e.message : e) + '。可以点上面的搜索词或再试一次。', true);
-    }
-  }
-
-  async function searchPlaylists(textValue) {
-    const keyword = String(textValue || '').trim();
-    if (!keyword) {
-      input.focus();
-      return;
-    }
-    const my = ++searchSeq;
-    query = keyword;
-    reset.hidden = false;
-    sectionTitle.textContent = '搜索「' + keyword + '」';
-    grid.replaceChildren();
-    searchBtn.disabled = true;
-    setBrowseStatus('正在搜索歌单…');
-    try {
-      const data = await rpc('searchPlaylists', { keyword, page: 1, size: 30 });
-      if (my !== searchSeq) return;
-      const list = Array.isArray(data && data.list) ? data.list : [];
-      renderGrid(list);
-      setBrowseStatus(list.length ? '找到 ' + list.length + ' 个歌单，点封面进入。' : '没有找到相关歌单，换个词试试。');
-    } catch (e) {
-      if (my !== searchSeq) return;
-      if (e && e.name === 'AbortError') return;
-      setBrowseStatus('歌单搜索失败：' + (e && e.message ? e.message : e), true);
-    } finally {
-      if (my === searchSeq) searchBtn.disabled = false;
-    }
-  }
-
-  function closeDetail() {
-    detailSeq += 1;
-    detail.hidden = true;
-    browse.hidden = false;
-  }
-
-  async function playSong(song) {
-    setDetailStatus('正在准备播放：' + song.name + '…');
-    try {
-      const resolved = await folium.omni.resolveSongs([{ source: PROVIDER_ID, id: song.id }], { signal: controller.signal });
-      const hit = Array.isArray(resolved) ? resolved[0] : null;
-      if (!hit || hit.status !== 'found') {
-        setDetailStatus('这首歌暂时无法播放：' + (hit && hit.code ? hit.code : 'not-found'), true);
-        return;
-      }
-      const ok = await folium.playback.playSong(hit.song);
-      if (ok === false) setDetailStatus('这首歌现在播不了，可能需要在音源设置里重新启用 hi-music。', true);
-      else setDetailStatus('正在播放：' + song.name);
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      setDetailStatus('播放失败：' + (e && e.message ? e.message : e), true);
-    }
-  }
-
-  function makeSongRow(song, index) {
-    const row = doc.createElement('div');
-    row.className = 'hm-row';
-    row.tabIndex = 0;
-    row.setAttribute('role', 'button');
-    row.setAttribute('aria-label', '播放 ' + song.name);
-    const no = doc.createElement('span');
-    no.className = 'hm-no';
-    no.textContent = String(index + 1).padStart(2, '0');
-    const cover = makeCover(song.pic_url, 'hm-cover');
-    const main = doc.createElement('div');
-    main.className = 'hm-main';
-    const title = doc.createElement('div');
-    title.className = 'hm-title';
-    title.textContent = song.name;
-    const meta = doc.createElement('div');
-    meta.className = 'hm-meta';
-    meta.textContent = [song.artist, song.album_name].filter(Boolean).join(' · ');
-    main.append(title, meta);
-    const dur = doc.createElement('span');
-    dur.className = 'hm-dur';
-    dur.textContent = fmtDuration(song.duration);
-    const play = doc.createElement('button');
-    play.type = 'button';
-    play.className = 'hm-play';
-    play.textContent = '播放';
-    const playIt = () => { void playSong(song); };
-    play.addEventListener('click', (event) => { event.stopPropagation(); playIt(); });
-    row.addEventListener('click', playIt);
-    row.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); playIt(); }
-    });
-    row.append(no, cover, main, dur, play);
-    return row;
-  }
-
-  async function openDetail(item) {
-    const my = ++detailSeq;
-    browse.hidden = true;
-    detail.hidden = false;
-    detailTitle.textContent = item.name;
-    detailMeta.textContent = [item.creator, item.trackCount ? item.trackCount + ' 首' : ''].filter(Boolean).join(' · ');
-    detailDesc.textContent = item.description || '点歌曲行或「播放」即可在 Folia 里播放。';
-    detailList.replaceChildren();
-    setDetailStatus('正在读取歌单…');
-    const oldCover = detailHead.querySelector('.hm-detail-cover, .hm-cover-empty');
-    if (oldCover) oldCover.replaceWith(makeCover(item.coverUrl, 'hm-detail-cover'));
-    try {
-      const data = await rpc('playlistFast', { id: item.id, song_num: 500 });
-      if (my !== detailSeq) return;
-      const info = (data && data.info) || {};
-      const list = Array.isArray(data && data.list) ? data.list : [];
-      if (info.name) detailTitle.textContent = info.name;
-      if (info.coverUrl) {
-        const current = detailHead.querySelector('.hm-detail-cover');
-        const next = makeCover(info.coverUrl, 'hm-detail-cover');
-        if (current) current.replaceWith(next);
-      }
-      detailMeta.textContent = [
-        info.creator || item.creator,
-        (info.trackCount || list.length) ? (info.trackCount || list.length) + ' 首' : '',
-      ].filter(Boolean).join(' · ');
-      if (info.description) detailDesc.textContent = info.description;
-      if (!list.length) {
-        setDetailStatus('这个歌单暂时没有可播放的歌曲。');
-        return;
-      }
-      list.forEach((song, index) => detailList.appendChild(makeSongRow(song, index)));
-      setDetailStatus('共 ' + list.length + ' 首；点歌曲行或「播放」，会先解析再播放。');
-    } catch (e) {
-      if (my !== detailSeq) return;
-      if (e && e.name === 'AbortError') return;
-      setDetailStatus('歌单读取失败：' + (e && e.message ? e.message : e), true);
-    }
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void searchPlaylists(input.value);
-  });
-  back.addEventListener('click', closeDetail);
-
-  container.replaceChildren(root);
-  void loadHome();
-  return () => {
-    controller.abort();
-    try { if (stopTheme) stopTheme(); } catch { /* 忽略 */ }
-    try { container.replaceChildren(); } catch { /* 忽略 */ }
-  };
-}
-
 /** 默认导出：在第一个 await 之前完成注册。 */
 export default function activate(folium) {
   const sources = folium.sources;
@@ -1087,7 +672,7 @@ export default function activate(folium) {
   async function getPlaylistDetail(id, collection) {
     const playlistId = cleanSongId(id);
     if (!playlistId) return null;
-    const data = await fetchCollection('playlist', playlistId, CATALOG_DETAIL_WINDOW);
+    const data = await fetchCollection('playlistFast', playlistId, CATALOG_DETAIL_WINDOW);
     if (!data) return null;
     return normalizePlaylistDetail(data, playlistId, {
       complete: data.list.length < CATALOG_DETAIL_WINDOW,
@@ -1104,7 +689,7 @@ export default function activate(folium) {
     const { safeLimit, safeOffset } = normalizePageArgs(limit, offset);
     if (safeLimit === 0) return { items: [], total: 0, hasMore: false };
     const window = Math.min(PLAYLIST_SONG_LIMIT, safeOffset + safeLimit);
-    const data = await fetchCollection('playlist', playlistId, window);
+    const data = await fetchCollection('playlistFast', playlistId, window);
     if (!data) return { items: [], total: 0, hasMore: false };
     let songs;
     try {
@@ -1132,6 +717,48 @@ export default function activate(folium) {
     getPlaylistTracks,
   };
 
+  // hi-music 没有真实账号；这里只给 Folia 一个本地占位身份。
+  // Folia 的在线音源首页只在 authenticated 时显示「推荐/探索」原生画布，
+  // 没有 auth@1 的源一律是 accountless，宿主会把这两页判为不可用。
+  const authCapability = {
+    async getLoginStatus() {
+      return { id: 'hi-music', nickname: 'hi-music', avatarUrl: '' };
+    },
+    async logout() {
+      // 不退出本地占位身份；源头本身仍是无账号服务。
+    },
+  };
+
+  const recommendationsCapability = {
+    async getRecommendedCollections(limit) {
+      const data = await rpc('homePlaylists', {});
+      const payload = record(data);
+      const raw = Array.isArray(payload.list) ? payload.list : [];
+      const max = Number.isFinite(Number(limit)) ? Math.max(0, Math.floor(Number(limit))) : raw.length;
+      return raw.map(normalizePlaylistSummary).filter(Boolean).slice(0, max);
+    },
+  };
+
+  const exploreCapability = {
+    async getFeed() {
+      const data = await rpc('homePlaylists', {});
+      const payload = record(data);
+      const raw = Array.isArray(payload.list) ? payload.list : [];
+      const items = raw.map((entry) => {
+        const collection = normalizePlaylistSummary(entry);
+        return collection ? { kind: 'collection', collection } : null;
+      }).filter(Boolean);
+      return {
+        sections: [{
+          id: 'recommended',
+          title: { 'zh-CN': '推荐歌单', en: 'Recommended playlists' },
+          items,
+        }],
+        refreshReadsAnew: true,
+      };
+    },
+  };
+
   const capabilities = {
     'search@1': { searchSongs, searchPlaylists, searchAlbums },
     'songs@1': {
@@ -1144,7 +771,10 @@ export default function activate(folium) {
       getAudioSource,
     },
     'lyrics@1': lyricsCapability,
+    'auth@1': authCapability,
     'catalog@1': catalogCapability,
+    'recommendations@1': recommendationsCapability,
+    'explore@1': exploreCapability,
     'covers@1': covers,
   };
 
@@ -1156,21 +786,6 @@ export default function activate(folium) {
     capabilities,
   });
 
-  // 首页单独入口：像内置在线音源一样在顶部导航里出现 hi-music 页签。
-  // 普通音源只有搜索/歌曲能力，宿主不会自动给第三方音源一个首页；homeTabs 是稳定接口。
-  try {
-    const homeTabs = folium.registries && folium.registries.homeTabs;
-    if (homeTabs && typeof homeTabs.register === 'function') {
-      homeTabs.register({
-        id: 'home',
-        label: { 'zh-CN': 'hi-music', en: 'hi-music' },
-        order: 400,
-        mount: (container, ctx) => mountHome(folium, container, ctx, rpc),
-      });
-    }
-  } catch {
-    // 旧宿主没有 homeTabs 时，音源本身仍可正常搜索/播放。
-  }
 }
 
 export {
