@@ -4,8 +4,8 @@
 
 - 源码仓库：https://github.com/19189524558/hi-music-folia-mod
 - 反馈问题：https://github.com/19189524558/hi-music-folia-mod/issues
-- 模组 id：`hi-music`　版本：`1.1.0`　显示名：`hi-music`
-- 当前安装包：[dist/hi-music-1.1.0.zip](dist/hi-music-1.1.0.zip)（sha256 `27a229d112dbdfd036b0e2d83a2182a9f6a7e7e67c16d71667d3a046956d3d5d`，19,457 B）
+- 模组 id：`hi-music`　版本：`1.2.0`　显示名：`hi-music`
+- 当前安装包：[dist/hi-music-1.2.0.zip](dist/hi-music-1.2.0.zip)（sha256 `acf896933a1b0b519af7e733bd2d79c70f6a55eee96d706440fe317487b986c3`，24,314 B）
 
 ## 功能
 
@@ -15,17 +15,18 @@
 - 歌词：行级 LRC。
 - 专辑 / 歌单详情与曲目。
 - 本地曲库补全：`songs@1.metadataMatch` + `lyrics@1.crossSource`。
-- **独立首页入口（1.1.0）**：Folia 首页顶部多一个 `hi-music` 页签（在「波点」「本地」后面），点进去直接搜歌、点歌播放；不再只在「本地」或搜索页里找。
+- **独立首页入口（1.2.0）**：Folia 首页顶部多一个 `hi-music` 页签（在「波点」「本地」后面），点进去是推荐歌单封面墙，可搜歌单、点封面进歌单详情、点歌播放；1.1.0 的搜索跳转页已移除。
+- **直连提速**：歌曲搜索、歌单搜索、推荐歌单、歌单详情、歌曲信息直连酷我 `search.kuwo.cn` / `wapi.kuwo.cn`（失败才回退 hi-music API）；本机实测这些请求约 40–250ms。
 
-不做：Folia 内下载、登录、收藏/歌单写入、推荐/听歌上报。下载请用 hi-music 客户端 3.12.4（下载会自动内嵌高清封面）。首页独立入口目前是搜索 + 播放页，不是波点那种推荐/歌单首页（hi-music 没有推荐接口）。
+不做：Folia 内下载、登录、收藏/歌单写入、听歌上报。下载请用 hi-music 客户端 3.12.4（下载会自动内嵌高清封面）。首页独立入口是模组自己的歌单页（推荐歌单封面墙 + 搜歌单 + 歌单详情），不是 Folia 内置波点那种原生 provider 首页。
 
 ## 安装
 
 需要 Folia 0.8.4（Folium 2），并在「设置 → 模组」开启社区模组。
 
-1. Folia「设置 → 音源 → 安装 → 选择 zip」，选 `dist/hi-music-1.1.0.zip`。
-2. 安装后在「设置 → 模组」启用 `hi-music`（第三方未签名模组会弹原生确认，点「仍要启用」；1.1.0 还会询问 `playback.control` 控制播放权限）。
-3. 「设置 → 音源」看到 `hi-music` 即可；首页顶部会多一个 `hi-music` 页签，搜索页也可以切到 `hi-music`。
+1. Folia「设置 → 音源 → 安装 → 选择 zip」，选 `dist/hi-music-1.2.0.zip`。
+2. 安装后在「设置 → 模组」启用 `hi-music`（第三方未签名模组会弹原生确认，点「仍要启用」；1.2.0 还会询问 `playback.control` 控制播放权限）。
+3. 「设置 → 音源」看到 `hi-music` 即可；首页顶部会多一个 `hi-music` 页签，点进去看推荐歌单，搜索页也可以切到 `hi-music`。
 
 如果 zip 选择框没有反应，可把 zip 解出的 `mod.json`、`client.mjs`、`index.cjs`、`locales/` 放到 `%APPDATA%\Folia\mods\hi-music\`，重启 Folia 后在模组页启用。
 

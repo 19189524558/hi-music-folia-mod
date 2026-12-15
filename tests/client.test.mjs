@@ -211,7 +211,7 @@ test('生成端分页：searchSongs 按 50 条窗口换算 page，并切片/汇�
   const TOTAL = 120;
   const { source, calls } = setup({
     rpc: async (action, params) => {
-      assert.equal(action, 'search');
+      assert.equal(action, 'searchFast');
       const start = (params.page - 1) * params.size;
       const list = [];
       for (let index = start; index < Math.min(start + params.size, TOTAL); index += 1) {
@@ -226,7 +226,7 @@ test('生成端分页：searchSongs 按 50 条窗口换算 page，并切片/汇�
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], {
     name: 'request',
-    action: 'search',
+    action: 'searchFast',
     params: { keyword: '告五人', page: 1, size: 50 },
   });
   assert.equal(page.total, 120);
@@ -312,7 +312,7 @@ test('searchSongs：空关键词不请求，返回空页；失败一律抛错', 
 test('getSong / getAvailability：songinfo、空结果、非法 id 与错误', async () => {
   const { source, calls } = setup({
     rpc: async (action, params) => {
-      assert.equal(action, 'songinfo');
+      assert.equal(action, 'songinfoFast');
       assert.deepEqual(params, { songid: '95769' });
       return { ok: true, data: { info: { count: 1 }, total: 1, list: [SUN_YANZI] } };
     },
@@ -709,11 +709,11 @@ test('covers：酷我封面 240/800/1200 规则、identity/original/requestedSiz
 test('本地匹配（Q2=B）：按歌名/歌手搜索后取回歌曲信息与跨源歌词', async () => {
   const { source } = setup({
     rpc: async (action, params) => {
-      if (action === 'search') {
+      if (action === 'searchFast') {
         assert.equal(params.keyword, '我不难过 孙燕姿');
         return { ok: true, data: { total: 1, list: [SUN_YANZI] } };
       }
-      if (action === 'songinfo') {
+      if (action === 'songinfoFast') {
         assert.equal(params.songid, '95769');
         return { ok: true, data: { list: [SUN_YANZI] } };
       }
